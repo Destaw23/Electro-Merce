@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+backend/db.sqlite3
+backend/sqlite_backup*.json
+backend/logs/
+backend/media/
+backend/staticfiles/
+frontend/dist/
+frontend/node_modules/
+__pycache__/
+*.py[cod]
