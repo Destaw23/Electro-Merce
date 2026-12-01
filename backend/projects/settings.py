@@ -288,6 +288,9 @@ CELERY_TIMEZONE = TIME_ZONE
 
 
 # Logging Configuration
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -305,7 +308,7 @@ LOGGING = {
         "file": {
             "level": "DEBUG",
             "class": "logging.FileHandler",
-            "filename": BASE_DIR / "logs/debug.log",
+            "filename": LOG_DIR / "debug.log",
             "formatter": "verbose",
         },
         "console": {
