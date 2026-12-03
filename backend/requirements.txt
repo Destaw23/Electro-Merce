@@ -1,4 +1,6 @@
 Django==4.2.16
+django-cloudinary-storage==0.3.0
+cloudinary==1.47.0
 dj-database-url==2.3.0
 gunicorn==23.0.0
 mysqlclient==2.2.7; platform_system == "Windows"

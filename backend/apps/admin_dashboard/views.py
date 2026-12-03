@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated, BasePermission
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
+from django.core.files.storage import default_storage
 from datetime import datetime, time, timedelta
 from apps.orders.models import Order, OrderItem
 from apps.products.models import Product, Category
@@ -314,10 +315,8 @@ class AdminProductSerializer(serializers.ModelSerializer):
             main_file = request.FILES.get("main_image") or request.FILES.get("image")
 
         if main_file:
-            from django.core.files.storage import default_storage
-
             saved_path = default_storage.save(f"products/{main_file.name}", main_file)
-            validated_data["main_image"] = saved_path
+            validated_data["main_image"] = default_storage.url(saved_path)
         elif request and request.data:
             img_val = request.data.get("main_image") or request.data.get("image")
             if img_val and isinstance(img_val, str) and img_val.strip():
@@ -381,7 +380,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
 
         primary = product.additional_images.filter(is_primary=True).first()
         if primary:
-            product.main_image = str(primary.image)
+            product.main_image = primary.image.url
             product.save(update_fields=['main_image'])
 
         return product
@@ -440,7 +439,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
         ProductImage.objects.filter(product=product, is_primary=True).exclude(id=ProductImage.objects.filter(product=product, is_primary=True).first().id if ProductImage.objects.filter(product=product, is_primary=True).exists() else None).update(is_primary=False)
         primary = product.additional_images.filter(is_primary=True).first()
         if primary:
-            product.main_image = str(primary.image)
+            product.main_image = primary.image.url
             product.save(update_fields=['main_image'])
 
         return product

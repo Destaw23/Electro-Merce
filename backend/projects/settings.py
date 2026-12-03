@@ -37,6 +37,18 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set SECRET_KEY in the environment for production.")
     SECRET_KEY = "django-insecure-local-development-only"
 
+CLOUDINARY_CREDENTIALS = (
+    os.getenv("CLOUDINARY_CLOUD_NAME", "").strip(),
+    os.getenv("CLOUDINARY_API_KEY", "").strip(),
+    os.getenv("CLOUDINARY_API_SECRET", "").strip(),
+)
+if any(CLOUDINARY_CREDENTIALS) and not all(CLOUDINARY_CREDENTIALS):
+    raise ImproperlyConfigured(
+        "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and "
+        "CLOUDINARY_API_SECRET together."
+    )
+CLOUDINARY_ENABLED = all(CLOUDINARY_CREDENTIALS)
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
@@ -71,6 +83,15 @@ INSTALLED_APPS = [
     "apps.recommendations",
     "apps.admin_dashboard",
 ]
+
+if CLOUDINARY_ENABLED:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    CLOUDINARY_STORAGE = {
+        "CLOUD_NAME": CLOUDINARY_CREDENTIALS[0],
+        "API_KEY": CLOUDINARY_CREDENTIALS[1],
+        "API_SECRET": CLOUDINARY_CREDENTIALS[2],
+        "SECURE": True,
+    }
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -179,7 +200,13 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": {
+        "BACKEND": (
+            "cloudinary_storage.storage.MediaCloudinaryStorage"
+            if CLOUDINARY_ENABLED
+            else "django.core.files.storage.FileSystemStorage"
+        )
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
